@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Preço de venda confecção</title>
+<meta name="claude:search" content="Calculadora de preço de venda para confecção e loja de roupas com os impostos de 2027 detalhados um a um. A pessoa informa custos, regime tributário e margem em % ou reais e vê preço, lucro, preço por canal, comparação de regimes e meta do mês. Visual branco, preto e cinza com roxo. Precificador, markup, formação de preço.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mid:#5c5c61;--line:#c9c9cd;--soft:#f1f1f3;--vi:#7a2e8e;--vl:#d08be0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:850;font-stretch:112%;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px}h3{font-size:16px;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:70ch}.hint{font-size:14px;color:var(--mid)}
+label{display:block;font-size:14px;font-weight:600}
+input,select{width:100%;height:46px;margin-top:4px;padding:0 12px;font:500 16px Archivo,Arial,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px}
+input:hover,select:hover{border-color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--vi);flex:none}
+button{min-height:44px;padding:0 16px;font:700 15px Archivo,Arial,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--soft)}button.main{background:var(--vi);border-color:var(--vi);color:#fff}button.main:hover{background:#5f2070}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;align-items:end}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:#fff;padding:34px 0 30px}header p{color:#d4d4d8;margin:0}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1.5px solid var(--ink)}
+nav .w{display:flex;gap:22px;overflow-x:auto}nav a{flex:none;padding:14px 0;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}nav a:hover{color:var(--vi)}
+#ex{background:var(--soft);padding:10px 0}#ex .w{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+</style>
+<header><div class="w"><h1>Preço de venda da sua peça</h1><p>Custos, impostos de 2027 e margem em uma conta só.</p></div></header>
+<nav aria-label="Partes da página"><div class="w"><a href="#custos">Custos</a><a href="#margem">Margem</a><a href="#regime">Regime</a><a href="#detalhe">Cada imposto</a><a href="#canais">Canais</a><a href="#comparar">Comparar regimes</a><a href="#mes">Meta do mês</a><a href="#salvos">Salvos</a></div></nav>
+<div id="ex"><div class="w"><span>Os números são um exemplo.</span><button id="clear" type="button">Limpar e começar</button></div></div>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,410px);gap:40px;align-items:start;padding-top:30px}
+.side{position:sticky;top:72px}
+main section{padding:0 0 30px;margin-bottom:28px;border-bottom:1.5px solid var(--line)}
+.tag{position:relative;padding:58px 28px 28px;background:var(--ink);color:#fff;clip-path:polygon(40px 0,calc(100% - 40px) 0,100% 40px,100% 100%,0 100%,0 40px)}
+.tag::after{content:"";position:absolute;inset:9px;border:2px dashed #77777d;clip-path:polygon(35px 0,calc(100% - 35px) 0,100% 35px,100% 100%,0 100%,0 35px);pointer-events:none}
+.hole{position:absolute;top:20px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--vi)}
+.tag p{margin:0}.tag .hint{color:#c4c4c9}
+#price{font-size:clamp(44px,8vw,62px);line-height:1.08;font-weight:900;font-stretch:88%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#err{font-weight:700;color:var(--vl)}#warn{margin-top:6px;font-size:14px;color:var(--vl)}
+#bar{display:flex;height:18px;margin:16px 0 6px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #3a3a3e}
+dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+dt b{display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-1px}
+.c1{background:#fff}.c2{background:#6f6f76}.c3{background:#b3b3b9}.c4{background:var(--vl)}
+#fix{display:none}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.side{position:static}#fix{position:fixed;inset:auto 0 0;z-index:6;display:flex;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}body{padding-bottom:52px}}
+</style>
+<div class="w top">
+<main>
+<style>
+.row{display:grid;grid-template-columns:minmax(0,1fr) 78px 104px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.row input:not([type=checkbox]){margin:0;padding:0 10px}.row button{padding:0;font-size:22px;border-color:var(--line)}
+.row .cr{grid-column:1/-1;min-height:30px}.head{font-size:14px;font-weight:600;color:var(--mid);margin-bottom:4px}
+.total{display:flex;justify-content:space-between;gap:12px;margin:18px 0 0;padding:14px 16px;background:var(--soft);border-left:0;font-weight:800;font-size:19px;max-width:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two input{height:66px;font-size:27px;font-weight:800;border-color:var(--ink)}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) 58px 84px 44px;gap:6px}}
+</style>
+<section id="custos">
+<h2>Custos da peça</h2><p class="hint">O que você gasta para ter uma peça pronta para vender.</p>
+<div class="grid"><label>Nome do produto<input id="nome" data-t="nome" autocomplete="off"></label><label>Código (opcional)<input id="sku" data-t="sku" autocomplete="off"></label>
+<label>Categoria<select id="cat" data-t="cat"><option>Camisetas</option><option>Vestidos</option><option>Calças e shorts</option><option>Blusas e camisas</option><option>Moda íntima</option><option>Fitness</option><option>Infantil</option><option>Uniformes</option><option>Outros</option></select></label>
+<label>Preço do produto (R$)<input id="preco" data-n="preco" inputmode="decimal"></label></div>
+<p class="hint" style="margin-top:8px">Preço do produto é a peça pronta que você compra. Se você fabrica, deixe zero e lance o tecido abaixo.</p>
+<label class="chk cred"><input type="checkbox" id="pcred" data-b="pcred">Essa compra gera crédito de imposto</label>
+<h3>Materiais e serviços</h3>
+<div class="row head"><span>Item</span><span>Qtd.</span><span>Valor (R$)</span><span></span></div>
+<div id="rows"></div><button type="button" id="add">Adicionar item</button>
+<div class="grid" style="margin-top:16px"><label>Perda ou defeito (%)<input id="perda" data-n="perda" inputmode="decimal"></label></div>
+<h3>Custos fixos do mês</h3>
+<div class="grid"><label>Aluguel, luz, contador (R$)<input id="fixos" data-n="fixos" inputmode="decimal"></label><label>Salários (R$)<input id="folha" data-n="folha" inputmode="decimal"></label><label>Pró-labore, seu salário (R$)<input id="prol" data-n="prol" inputmode="decimal"></label><label>Peças vendidas por mês<input id="pecas" data-n="pecas" inputmode="numeric"></label></div>
+<h3>Encargos sobre os salários</h3>
+<div class="grid"><label>FGTS (%)<input id="fgts" data-n="fgts" inputmode="decimal"></label><label>Férias e 13º (%)<input id="prov" data-n="prov" inputmode="decimal"></label><label data-r="full">INSS patronal (%)<input id="inss" data-n="inss" inputmode="decimal"></label><label data-r="full">RAT, acidente (%)<input id="rat" data-n="rat" inputmode="decimal"></label><label data-r="full">Terceiros, Sistema S (%)<input id="terc" data-n="terc" inputmode="decimal"></label></div>
+<label class="chk" data-r="full"><input type="checkbox" id="deson" data-b="deson">Usar a desoneração da folha (INSS 15% + CPRB)</label>
+<p class="hint" id="encnote" style="margin-top:8px"></p>
+<p class="total"><span>A peça chega para você por</span><span id="chega"></span></p>
+</section>
+<section id="margem">
+<h2>Sua margem de lucro</h2><p class="hint">Mude um campo e o outro se ajusta. É lucro líquido, depois de custos, taxas e impostos.</p>
+<div class="two"><label>Em %<input id="mp" inputmode="decimal"></label><label>Em R$ por peça<input id="mr" inputmode="decimal"></label></div>
+<div class="grid" style="margin-top:14px"><label>Porcentagem calculada<select id="base" data-t="base"><option value="venda">sobre a venda</option><option value="custo">sobre o custo</option></select></label>
+<label>Desconto que você costuma dar (%)<input id="desc" data-n="desc" inputmode="decimal"></label>
+<label>Arredondar para cima<select id="arr" data-t="arr"><option value="">Não arredondar</option><option value="90">Final ,90</option><option value="99">Final ,99</option><option value="int">Valor inteiro</option></select></label></div>
+<h3>Taxas em cada venda</h3>
+<div class="grid"><label>Cartão ou marketplace (%)<input id="cartao" data-n="cartao" inputmode="decimal"></label><label>Comissão (%)<input id="comis" data-n="comis" inputmode="decimal"></label><label>Anúncios e outras (%)<input id="outras" data-n="outras" inputmode="decimal"></label><label>Frete grátis, brinde (R$)<input id="tfix" data-n="tfix" inputmode="decimal"></label></div>
+</section>
+<section id="regime" style="border:0">
+<h2>Regime e alíquotas de 2027</h2><p class="hint" id="regnote"></p>
+<div class="grid"><label>Regime<select id="reg" data-t="reg"><option value="simples">Simples Nacional</option><option value="presumido">Lucro Presumido</option><option value="real">Lucro Real</option><option value="mei">MEI</option></select></label>
+<label>O que você faz<select id="ativ" data-t="ativ"><option value="ind">Fabrico as roupas</option><option value="com">Revendo peça pronta</option></select></label>
+<label>Faturamento em 12 meses (R$)<input id="rbt" data-n="rbt" inputmode="decimal"></label>
+<label data-r="mei">Guia mensal do MEI (R$)<input id="das" data-n="das" inputmode="decimal"></label></div>
+<label class="chk" data-r="simples" style="margin-top:8px"><input type="checkbox" id="hib" data-b="hib">Pagar CBS e IBS por fora do DAS (Simples híbrido)</label>
+<div class="grid" style="margin-top:14px">
+<label data-r="icms">Destino da venda<select id="dest" data-t="dest"><option value="18">Dentro de Minas (18%)</option><option value="12">Empresa no Sul ou Sudeste (12%)</option><option value="7">Empresa no ES, Norte, Nordeste ou Centro-Oeste (7%)</option><option value="x">Outro, vou digitar</option></select></label>
+<label data-r="icms">ICMS na venda (%)<input id="icms" data-n="icms" inputmode="decimal"></label><label data-r="icms">Crédito de ICMS nas compras (%)<input id="icmsc" data-n="icmsc" inputmode="decimal"></label>
+<label data-r="cbs">CBS (%)<input id="cbsr" data-n="cbsr" inputmode="decimal"></label><label data-r="cbs">IBS (%)<input id="ibsr" data-n="ibsr" inputmode="decimal"></label><label data-r="cbs">Crédito de CBS e IBS nas compras (%)<input id="cbsc" data-n="cbsc" inputmode="decimal"></label>
+<label data-r="presumido">Lucro presumido para IRPJ (%)<input id="pir" data-n="pir" inputmode="decimal"></label><label data-r="presumido">Lucro presumido para CSLL (%)<input id="pcs" data-n="pcs" inputmode="decimal"></label>
+<label data-r="cprb">CPRB (% da receita)<input id="cprb" data-n="cprb" inputmode="decimal"></label></div>
+<label class="chk" data-r="real"><input type="checkbox" id="adic" data-b="adic">Lucro acima de R$ 60 mil por trimestre (soma 10% de adicional)</label>
+</section>
+</main>
+<aside class="side">
+<div class="tag" aria-live="polite"><span class="hole"></span><p id="tname" style="font-weight:700"></p><p class="hint" id="plab">Venda por</p><p id="price"></p><p id="err" hidden></p><p id="sold" class="hint"></p><p id="warn"></p>
+<div id="out"><div id="bar" aria-hidden="true"></div><dl id="dl"></dl></div></div>
+<div class="btns" style="margin-top:14px"><button class="main" type="button" id="save">Salvar produto</button><button type="button" id="copy">Copiar resumo</button></div>
+<p class="hint" id="msg" role="status" style="margin:8px 0 0"></p>
+<label style="margin-top:14px">E se eu vender por (R$)<input id="teste" data-n="teste" inputmode="decimal"></label><p id="tres" style="margin-top:8px;font-weight:600"></p>
+</aside>
+</div>
+<div id="fix"><span id="f1"></span><span id="f2"></span></div>
+<style>
+.band{padding:38px 0}.gray{background:var(--soft)}
+#tax{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:26px 28px;margin-top:20px}
+#tax article{border-top:3px solid var(--ink);padding-top:12px}#tax h3{margin:0;font-size:18px}
+#tax strong{display:block;font-size:30px;line-height:1.2;font-weight:850;font-stretch:90%;color:var(--vi);font-variant-numeric:tabular-nums}
+#tax p{font-size:15px;margin:6px 0 0}
+#off{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px 28px}#off p{font-size:15px;margin:0}
+</style>
+<div class="band gray" id="detalhe"><div class="w"><h2>Cada imposto nesta peça</h2><p id="taxsum"></p><div id="tax"></div>
+<h3 style="margin-top:34px;font-size:18px">O que não aparece na conta</h3><div id="off">
+<p><b>PIS e Cofins.</b> Acabam em 2027. A CBS entra no lugar.</p><p><b>IPI.</b> Zero para roupas. No Simples de indústria, a parcela do IPI continua dentro da guia.</p><p><b>Imposto Seletivo.</b> Vale para itens como bebidas e cigarros, não para roupas.</p><p><b>DIFAL.</b> Pode ser cobrado na venda para consumidor de outro estado e em compras de fora.</p><p><b>Substituição tributária.</b> Se o seu produto tiver ICMS-ST, a conta do ICMS muda.</p><p><b>Benefícios de ICMS.</b> Minas tem regras especiais para a indústria. Se você tiver uma, digite o ICMS que paga de fato.</p></div></div></div>
+<style>
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:14px;border-bottom:2px solid var(--ink)}th:first-child,td:first-child{text-align:left;font-weight:700}td input{margin:0;text-align:right}td:first-child input{text-align:left}
+td button{padding:0 11px;font-size:14px}td .btns{gap:6px;justify-content:flex-end}
+#ct td:nth-child(2),#ct td:nth-child(3){width:120px}
+@media(max-width:700px){thead{display:none}tr{display:block;padding:12px 0;border-bottom:1.5px solid var(--line)}td,#ct td:nth-child(n){display:flex;justify-content:space-between;align-items:center;gap:12px;width:auto;border:0;padding:4px 0}td::before{content:attr(data-l);font-weight:500;font-size:14px}td:first-child::before{content:none}td input{max-width:130px}td:first-child input{max-width:none}}
+</style>
+<div class="band" id="canais"><div class="w"><h2>Preço por canal</h2><p class="hint">Cada canal tem sua taxa e sua margem. Os custos e impostos são os mesmos da peça.</p>
+<table id="ct"><thead><tr><th>Canal</th><th>Taxa (%)</th><th>Margem (%)</th><th>Vender por</th><th>Lucro</th><th></th></tr></thead><tbody id="cb"></tbody></table><button type="button" id="cadd" style="margin-top:14px">Adicionar canal</button></div></div>
+<style>
+.cmp{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cmp i{display:block;height:26px;background:#8b8b92}.cmp.best i{background:var(--vi)}.cmp b{font-size:17px}.cmp span{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+#ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;margin:20px 0}#ms div{border-top:3px solid #fff;padding-top:10px}
+#ms strong{display:block;font-size:clamp(26px,3.4vw,34px);line-height:1.15;font-weight:850;font-stretch:88%;font-variant-numeric:tabular-nums}
+.dark{background:var(--ink);color:#fff}.dark .hint{color:#c4c4c9}
+</style>
+<div class="band gray" id="comparar"><div class="w"><h2 id="ch"></h2><p class="hint" id="cn"></p><div id="cmp"></div></div></div>
+<div class="band dark" id="mes"><div class="w"><h2>Seu mês com esta peça</h2><p class="hint">Considera que todas as peças do mês são deste produto.</p><div id="ms"></div><p id="be" style="font-size:18px;margin:0"></p></div></div>
+<div class="band" id="salvos"><div class="w"><h2>Produtos salvos</h2>
+<p id="none">Nenhum produto salvo ainda. Monte o preço e toque em Salvar produto.</p>
+<div class="btns" id="tools"><label style="flex:1 1 220px">Buscar por nome, código ou categoria<input id="busca" autocomplete="off"></label><button type="button" id="ctab" style="align-self:end">Copiar tabela</button></div>
+<table id="tab"><thead><tr><th>Produto</th><th>Custo</th><th>Venda</th><th>Lucro</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="band gray"><div class="w"><h2>Como a conta é feita</h2>
+<p>Preço = (custo + gastos fixos por venda) ÷ (100% − impostos − taxas − margem). A CBS e o IBS cobrados por fora entram depois, sobre o preço sem ICMS.</p>
+<p>O ICMS, os créditos e os encargos vêm com valores iniciais que você pode mudar. Confirme com seu contador antes de fechar a tabela de preços.</p>
+<p class="hint">Bases: LC 214/2025 (tabelas do Simples 2027 e 2028), Resolução do Senado 61/2026 (CBS de 10,5% de referência, 10,4% cobrados), LC 239/2026 (Lucro Presumido), LC 238/2026 (limite do MEI) e Lei 14.973/2024 (desoneração). Conferido em 29/12/2026.</p></div></div>
+<script>
+{
+/*CALC*/
+const FX={ind:[[180000,4.5,0],[360000,7.8,5940],[720000,10,13860],[1800000,11.2,22500],[3600000,14.7,85500],[4800000,29.9,720000]],com:[[180000,4,0],[360000,7.3,5940],[720000,9.5,13860],[1800000,10.7,22500],[3600000,14.3,87300],[4800000,18.9,378000]]};
+const KS=['IRPJ','CSLL','CBS','CPP','IPI','ICMS','IBS'];
+const SH={ind:i=>i<5?[5.5,3.5,13.85,37.5,7.5,32,.15]:[8.53,7.53,25.22,23.59,35.13,0,0],com:i=>i<2?[5.5,3.5,15.33,41.5,0,34,.17]:i<5?[5.5,3.5,15.33,42,0,33.5,.17]:[13.58,10.06,34.02,42.34,0,0,0]};
+function calc(s,sell){
+  const n=k=>+s[k]||0,reg=s.reg,full=reg==='presumido'||reg==='real',R=n('rbt'),out={parts:[]};
+  const q=r=>(+r.v||0)*(r.q==null?1:+r.q||0),vars=(n('preco')+s.rows.reduce((a,r)=>a+q(r),0))*(1+n('perda')/100);
+  const des=full&&s.deson&&s.ativ==='ind',inss=full?(des?15:n('inss'))+n('rat')+n('terc'):reg==='mei'?3:0;
+  const enc=n('folha')*(inss+n('fgts')+n('prov'))/100,pat=full?n('prol')*.2:0;
+  const fix=n('fixos')+n('folha')+n('prol')+enc+pat+(reg==='mei'?n('das'):0);
+  if(fix>0&&n('pecas')<=0)return{err:'Informe quantas peças você vende por mês para dividir os custos fixos.'};
+  const pc=n('pecas')||1,unit=fix/pc,cost=vars+unit;
+  const cb=(s.pcred?n('preco'):0)+s.rows.reduce((a,r)=>a+(r.c?q(r):0),0);
+  let icms=0,cIc=0,cbs=0,ibs=0,cC=0,aIn=0,r=1,eff=0,t=0,sh=null,ir=0,cs=0,ad=0,cprb=0;
+  if(reg==='simples'){
+    const T=FX[s.ativ]||FX.ind,i=T.findIndex(f=>R<=f[0]);
+    if(i<0)return{cost,err:'Acima de R$ 4,8 milhões por ano a empresa sai do Simples. Escolha outro regime.'};
+    eff=R>0?(R*T[i][1]/100-T[i][2])/R:T[0][1]/100;sh=(SH[s.ativ]||SH.ind)(i).slice();out.six=i===5;out.faixa=i+1;out.nom=T[i][1];out.ded=T[i][2];
+    aIn=eff*sh[5]/100;if(out.six){icms=aIn=n('icms')/100;cIc=n('icmsc')/100}
+    if(s.hib){sh[2]=sh[6]=0;cbs=n('cbsr')/100;ibs=n('ibsr')/100;cC=n('cbsc')/100}
+    t=eff*sh.reduce((a,b)=>a+b,0)/100;
+  }else if(full){
+    icms=aIn=n('icms')/100;cIc=n('icmsc')/100;cbs=n('cbsr')/100;ibs=n('ibsr')/100;cC=n('cbsc')/100;
+    if(des)cprb=n('cprb')/100;
+    if(reg==='presumido'){const x=1+(R>5e6?.2*(1-5e6/R):0);ir=.15*n('pir')/100*x;cs=.09*n('pcs')/100*x;ad=R>0?.1*Math.max(0,n('pir')/100*x-240000/R):0;t=ir+cs+ad+cprb}
+    else{r=1-.24-(s.adic?.1:0);t=cprb}
+  }else if(R>110000)out.warn='Em 2027 o MEI só pode faturar até R$ 110 mil por ano.';
+  const crI=cb*cIc,crC=cb*cC,C=cost+n('tfix')-crI-crC,g=cbs+ibs,k=1+g*(1-aIn),tt=t+icms,f=(n('cartao')+n('comis')+n('outras'))/100;
+  let P;
+  if(sell!=null)P=sell/k;else{
+    const m=n('mp')/100,left=1-tt-f*k,bp=s.mode==='pct'&&s.base==='venda',d=bp?left-m*k/r:left;
+    if(d<=.005)return{cost,eff,err:'Margem, impostos e taxas passam de 100% do preço. Diminua a margem ou as taxas.'};
+    P=(C+(bp?0:s.mode==='pct'?m*cost:n('mr'))/r)/d;
+  }
+  const V=P*k,fee=V*f+n('tfix'),pre=P*(1-tt)-V*f-C,inc=r<1&&pre>0?pre*(1-r):0,profit=pre-inc,add=(id,v,cr)=>{if(Math.abs(v)>.0004||cr)out.parts.push({id,v:v-(cr||0),cr:cr||0})};
+  if(sh)KS.forEach((x,i)=>add(x,P*eff*sh[i]/100));
+  add('ICMS',P*icms,crI);
+  if(g){add('CBS',P*(1-aIn)*cbs,crC*cbs/g);add('IBS',P*(1-aIn)*ibs,crC*ibs/g)}
+  if(r<1){add('IRPJ',pre>0?pre*.15:0);add('CSLL',pre>0?pre*.09:0);if(s.adic)add('ADIC',pre>0?pre*.1:0)}else{add('IRPJ',P*ir);add('CSLL',P*cs);add('ADIC',P*ad)}
+  add('CPRB',P*cprb);
+  const taxes=out.parts.reduce((a,p)=>a+p.v,0);
+  return Object.assign(out,{cost,vars,unit,fix,V,fee,taxes,profit,eff,des,encU:(enc-n('folha')*n('prov')/100+pat)/pc,encP:inss+n('fgts'),meiU:reg==='mei'?n('das')/pc:0,contrib:V-fee-(taxes-inc)-vars});
+}
+function rd(v,a){if(v<.005)return 0;v=Math.round(v*1e4)/1e4;if(a==='int')return Math.ceil(v);if(!a)return Math.round(v*100)/100;const c=+a/100,x=Math.floor(v)+c;return x>=v-1e-9?x:x+1}
+function full(s){const b=calc(s);if(b.err)return{b,o:b};const d=Math.min(95,+s.desc||0)/100,tab=rd(b.V/(1-d),s.arr);return{b,o:calc(s,tab*(1-d)),tab,d}}
+/*END*/
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),num=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:2}),pct=v=>num(v)+'%';
+const parse=x=>{x=String(x).replace(/[^\d,.-]/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');return Math.max(0,parseFloat(x)||0)};
+const CH=[{n:'Pix ou dinheiro',f:0,m:20},{n:'Cartão de crédito',f:4,m:20},{n:'Marketplace',f:18,m:15},{n:'Atacado',f:0,m:12}];
+const DEF={v:2,nome:'Camiseta básica',sku:'CAM-01',cat:'Camisetas',preco:0,pcred:true,rows:[{n:'Tecido (kg)',q:.25,v:48,c:true},{n:'Aviamentos',q:1,v:2,c:true},{n:'Costura ou facção',q:1,v:8,c:false},{n:'Estampa ou bordado',q:1,v:3,c:false},{n:'Embalagem e etiqueta',q:1,v:1.2,c:true}],perda:3,fixos:3500,folha:6000,prol:3000,pecas:1500,fgts:8,prov:19.44,inss:20,rat:2,terc:5.8,deson:false,mode:'pct',mp:20,mr:0,base:'venda',desc:0,arr:'90',reg:'simples',ativ:'ind',rbt:1000000,hib:false,das:89.15,pir:8,pcs:12,adic:false,cprb:1,dest:'18',icms:18,icmsc:12,cbsr:10.4,ibsr:.1,cbsc:9.5,cartao:3,comis:0,outras:0,tfix:0,teste:59.9,canais:CH,ex:true};
+const cp=o=>JSON.parse(JSON.stringify(o));
+function mig(s){s=cp(s||{});if(Object.keys(s).length&&s.v!==2){const fu=s.reg==='presumido'||s.reg==='real',e=s.enc==null?8:s.enc;Object.assign(s,{v:2,prov:0,arr:'',sku:'',cat:'Outros',prol:0,fgts:fu?Math.max(0,e-27.8):e,das:s.das===82.05?89.15:s.das,dest:s.icms===18||s.icms===12||s.icms===7?String(s.icms):'x'});if(s.cbs!=null){s.cbsr=Math.max(0,s.cbs-.1);s.ibsr=s.cbs?.1:0}if(s.ircs>30)s.adic=true}return Object.assign(cp(DEF),s)}
+let S,list=[],db=null,last=null;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const say=t=>$('msg').textContent=t;
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const cell=(l,...c)=>{const d=el('td',{},...c);d.dataset.l=l;return d};
+const nf=(o,k,l)=>{const e=el('input',{value:o[k]||o[k]===0&&!S.blank?num(o[k]):'',inputMode:'decimal',ariaLabel:l});e.oninput=()=>{o[k]=parse(e.value);show()};return e};
+const tf=(o,k,l)=>{const e=el('input',{value:o[k]||'',ariaLabel:l});e.oninput=()=>{o[k]=e.value;show()};return e};
+function drawRows(){
+  $('rows').replaceChildren(...S.rows.map((r,i)=>{if(r.q==null)r.q=1;
+    const x=el('button',{type:'button',textContent:'×',ariaLabel:'Remover '+(r.n||'item')}),c=el('input',{type:'checkbox',checked:!!r.c});
+    c.onchange=()=>{r.c=c.checked;show()};x.onclick=()=>{S.rows.splice(i,1);drawRows();show()};
+    return el('div',{className:'row'},tf(r,'n','Nome do item'),nf(r,'q','Quantidade'),nf(r,'v','Valor em reais'),x,el('label',{className:'chk cr cred'},c,'Gera crédito de imposto'))}));
+  $('cb').replaceChildren(...S.canais.map((c,i)=>{const x=el('button',{type:'button',textContent:'Remover'});x.onclick=()=>{S.canais.splice(i,1);drawRows();show()};
+    return el('tr',{},cell('',tf(c,'n','Nome do canal')),cell('Taxa (%)',nf(c,'f','Taxa em %')),cell('Margem (%)',nf(c,'m','Margem em %')),cell('Vender por'),cell('Lucro'),cell('',x))}));
+}
+function fill(){
+  all('[data-n]').forEach(e=>{const v=S[e.dataset.n];e.value=v||v===0&&!S.blank?num(v):''});
+  all('[data-t]').forEach(e=>e.value=S[e.dataset.t]||'');all('[data-b]').forEach(e=>e.checked=!!S[e.dataset.b]);
+  $('mp').value=num(S.mp);$('mr').value=num(S.mr);drawRows();show();
+}
+const NM={IRPJ:'IRPJ',CSLL:'CSLL',CBS:'CBS',CPP:'INSS patronal (CPP)',IPI:'IPI',ICMS:'ICMS',IBS:'IBS',ADIC:'Adicional de IRPJ',CPRB:'CPRB',ENC:'Encargos da folha',MEI:'Guia do MEI (DAS)'};
+const WH={IRPJ:'Imposto federal sobre o lucro da empresa.',CSLL:'Contribuição federal sobre o lucro, que ajuda a pagar a Previdência e a saúde.',CBS:'Contribuição federal nova. Substitui o PIS e a Cofins desde janeiro de 2027.',CPP:'A parte da empresa no INSS dos funcionários.',IPI:'Imposto federal da indústria. No Simples, a parcela fica na guia mesmo com IPI zero para roupas.',ICMS:'Imposto estadual sobre a venda de mercadorias. Começa a diminuir em 2029 e acaba em 2033.',IBS:'Imposto novo de estados e municípios. Fica em 0,1% em 2027 e 2028 e depois substitui o ICMS.',ADIC:'Cobrança extra de 10% sobre o lucro que passa de R$ 60 mil por trimestre.',CPRB:'Contribuição sobre a receita que troca parte do INSS patronal. Só para quem optou pela desoneração. Acaba em 2028.'};
+function how(p){
+  const r=S.reg,out=S.reg==='simples'&&!(p.id==='ICMS'&&last.six)&&!(S.hib&&(p.id==='CBS'||p.id==='IBS'));
+  if(out)return'Vem dentro do DAS, em uma guia só. Vence no dia 20 do mês seguinte.';
+  const cr=p.cr>.004?' Já com '+brl(p.cr)+' de crédito das compras.':'';
+  return{ICMS:pct(S.icms)+' por dentro do preço.'+cr+' Guia mensal do estado.',CBS:pct(S.cbsr)+' por fora, sobre o preço sem ICMS.'+cr+' Apuração mensal.',IBS:pct(S.ibsr)+' por fora, sobre o preço sem ICMS.'+cr+' Apuração mensal.',
+    IRPJ:r==='real'?'15% sobre o lucro de verdade. Apuração trimestral ou anual.':'15% sobre '+pct(S.pir)+' da receita. Apuração trimestral.',CSLL:r==='real'?'9% sobre o lucro de verdade. Apuração trimestral ou anual.':'9% sobre '+pct(S.pcs)+' da receita. Apuração trimestral.',
+    ADIC:r==='real'?'10% sobre o lucro. Conta feita como se todo o lucro da peça passasse do limite.':'Calculado pelo faturamento de 12 meses que você informou.',CPRB:pct(S.cprb)+' da receita. Pagamento mensal.'}[p.id]||'';
+}
+const art=(id,v,V,w,h)=>el('article',{},el('h3',{textContent:NM[id]}),el('strong',{textContent:brl(v)}),el('span',{className:'hint',textContent:pct(V?v/V*100:0)+' do preço · '+brl(v*(S.pecas||0))+' por mês'}),el('p',{textContent:w}),el('p',{className:'hint',textContent:h}));
+function show(){
+  const reg=S.reg,F=full(S),{b,o}=F,fu=reg==='presumido'||reg==='real',six=reg==='simples'&&S.rbt>3600000,cb=fu||reg==='simples'&&S.hib;last=o;
+  const vis={simples:reg==='simples',mei:reg==='mei',presumido:reg==='presumido',real:reg==='real',full:fu,icms:fu||six,cbs:cb,cprb:fu&&S.deson&&S.ativ==='ind'};
+  all('[data-r]').forEach(e=>e.hidden=!vis[e.dataset.r]);all('.cred').forEach(e=>e.hidden=!(cb||six));$('ex').hidden=!S.ex;
+  $('encnote').textContent=fu?'Fora do Simples, a empresa paga INSS patronal, RAT e terceiros sobre a folha, e 20% sobre o pró-labore. A desoneração vale para quem fabrica.':reg==='mei'?'O MEI paga 3% de INSS sobre o salário do funcionário, além do FGTS.':'No Simples, o INSS patronal já está no DAS. Sobram o FGTS e a reserva para férias e 13º.';
+  $('regnote').textContent=reg==='simples'?(b.faixa?'Anexo '+(S.ativ==='com'?'I (comércio)':'II (indústria)')+', faixa '+b.faixa+': '+pct(b.nom)+(b.ded?' menos '+brl(b.ded)+' no ano':'')+' = alíquota efetiva de '+pct(b.eff*100)+'.'+(six?' Acima de R$ 3,6 milhões, o ICMS é pago fora do DAS.':''):'Uma guia só, o DAS, com quase todos os impostos.'):reg==='presumido'?'IRPJ e CSLL saem de um lucro estimado pela lei, não do lucro de verdade. ICMS, CBS e IBS são pagos à parte.':reg==='real'?'IRPJ e CSLL saem do lucro de verdade. ICMS, CBS e IBS são pagos à parte.':'Guia fixa por mês. Em 2027 o limite é de R$ 110 mil por ano, com até dois empregados.';
+  $('chega').textContent=b.cost!=null?brl(b.cost):'–';$('tname').textContent=S.nome||'Sem nome';
+  $('err').hidden=!b.err;$('err').textContent=b.err||'';$('warn').textContent=b.warn||'';$('out').hidden=!!b.err;$('price').textContent=b.err?'–':brl(F.tab);$('save').disabled=!!b.err;$('tres').textContent='';
+  $('plab').textContent=F.d?'Preço de tabela':'Venda por';$('sold').textContent=!b.err&&F.d?'Com '+pct(S.desc)+' de desconto: '+brl(o.V):'';
+  $('f1').textContent=b.err?'Confira os campos':'Venda '+brl(F.tab);$('f2').textContent=b.err?'':'Lucro '+brl(o.profit);
+  ['detalhe','comparar','mes'].forEach(i=>$(i).hidden=!!b.err);
+  if(!b.err){
+    if(S.mode==='pct'){S.mr=b.profit;if(document.activeElement!==$('mr'))$('mr').value=num(b.profit)}
+    else{const D=S.base==='venda'?b.V:b.cost;S.mp=D?b.profit/D*100:0;if(document.activeElement!==$('mp'))$('mp').value=num(S.mp)}
+    const g=[['Custo da peça',o.cost,'c1'],['Taxas da venda',o.fee,'c2'],['Impostos',o.taxes,'c3'],['Seu lucro',o.profit,'c4']];
+    $('bar').replaceChildren(...g.map(x=>{const i=el('i',{className:x[2]});i.style.width=(o.V?Math.max(0,x[1]/o.V*100):0)+'%';return i}));
+    $('dl').replaceChildren(...g.map(x=>el('div',{},el('dt',{},el('b',{className:x[2]}),x[0]),el('dd',{textContent:brl(x[1])+(o.V?' · '+pct(x[1]/o.V*100):'')}))));
+    if(S.teste>0){const q=calc(S,S.teste);$('tres').textContent=q.profit>=0?'Sobram '+brl(q.profit)+' por peça ('+pct(q.profit/q.V*100)+' da venda).':'Prejuízo de '+brl(-q.profit)+' por peça.'}
+    const inC=o.encU+o.meiU;
+    $('taxsum').textContent='São '+brl(o.taxes)+' de impostos sobre a venda'+(inC>.004?', mais '+brl(inC)+' que já estão dentro do custo da peça.':'.');
+    const A=o.parts.map(p=>art(p.id,p.v,o.V,WH[p.id],how(p)));
+    if(o.meiU>.004)A.push(art('MEI',o.meiU,o.V,'Junta INSS, ICMS, CBS e IBS em um valor fixo por mês.','Já somada no custo da peça. Vence no dia 20.'));
+    if(o.encU>.004)A.push(art('ENC',o.encU,o.V,fu?'INSS patronal, RAT, terceiros e FGTS sobre os salários, mais INSS do pró-labore.':reg==='mei'?'INSS de 3% e FGTS sobre o salário.':'FGTS sobre os salários.','Já somados no custo da peça. '+pct(o.encP)+' da folha.'));
+    $('tax').replaceChildren(...A);
+    const L=[['Simples Nacional',{reg:'simples',hib:false}],['Simples híbrido',{reg:'simples',hib:true}],['Lucro Presumido',{reg:'presumido'}],['Lucro Real',{reg:'real'}],['MEI',{reg:'mei'}]].map(([n,x])=>{const s={...S,...x},c=calc(s,o.V),m=calc({...s,mode:'pct',mp:S.mp});return{n,p:c.err||c.warn?null:c.profit,why:c.err?'Acima do limite de R$ 4,8 milhões':'Acima do limite de R$ 110 mil',need:m.err?null:m.V}});
+    const ok=L.filter(x=>x.p!=null),mx=Math.max(...ok.map(x=>x.p)),bs=ok.find(x=>x.p===mx),sc=Math.max(.01,...ok.map(x=>Math.abs(x.p)));
+    $('ch').textContent=mx>0?bs.n+' deixa mais lucro nesta peça':'Neste preço, nenhum regime dá lucro';
+    $('cn').textContent='Lucro por peça vendendo a '+brl(o.V)+' em cada regime, com o mesmo faturamento e os mesmos créditos. À direita, o preço para manter '+pct(S.mp)+' de margem.';
+    $('cmp').replaceChildren(...L.map(x=>{const i=el('i');i.style.width=x.p>0?x.p/sc*100+'%':'0';return el('div',{className:'cmp'+(x===bs&&mx>0?' best':'')},el('span',{},x.n),x.p==null?el('span',{className:'hint',textContent:x.why}):el('div',{},el('b',{textContent:brl(x.p)}),i),el('span',{textContent:x.p==null||x.need==null?'':'Precisa vender a '+brl(x.need)}))}));
+    const N=S.pecas||0;$('ms').replaceChildren(...[['Vendas',o.V*N],['Impostos sobre a venda',o.taxes*N],['Lucro líquido',o.profit*N],['Lucro em 12 meses',o.profit*N*12]].map(x=>el('div',{},el('span',{textContent:x[0]}),el('strong',{textContent:brl(x[1])}))));
+    $('be').textContent=!o.V?'Preencha os custos para ver a meta de vendas.':o.contrib>0?'Para pagar os custos fixos de '+brl(o.fix)+', você precisa vender '+Math.ceil(o.fix/o.contrib-1e-9).toLocaleString('pt-BR')+' peças por mês. Só depois disso começa o lucro.':'Neste preço, cada venda dá prejuízo antes mesmo dos custos fixos.';
+  }
+  [...$('cb').rows].forEach((t,i)=>{const c=S.canais[i],f=full({...S,mode:'pct',cartao:c.f,mp:c.m});t.cells[3].textContent=f.b.err?'–':brl(f.tab);t.cells[4].textContent=f.b.err?'–':brl(f.o.profit)});
+  put('preco-rascunho',S);
+}
+const vals=p=>{const f=full(mig(p.s));return f.b.err?[f.b.cost!=null?brl(f.b.cost):'–','–','–']:[brl(f.b.cost),brl(f.tab),brl(f.o.profit)]};
+function drawList(){
+  const q=$('busca').value.toLowerCase(),L=list.filter(p=>[p.nome,p.s.sku,p.s.cat].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  $('none').hidden=list.length>0;$('tab').hidden=!L.length;$('tools').hidden=!list.length;
+  $('tb').replaceChildren(...L.map(p=>{
+    const v=vals(p),B=(t,f)=>{const e=el('button',{type:'button',textContent:t});e.onclick=f;return e};
+    const open=(d)=>{S=Object.assign(mig(p.s),{ex:false});if(d){S.nome=p.nome+' (cópia)'}fill();$('custos').scrollIntoView();say(d?'Cópia aberta. Mude o que quiser e salve.':'Aberto: '+p.nome)};
+    const del=()=>{remove(p);$('none').hidden=false;$('none').replaceChildren('Excluído: '+p.nome+'. ',B('Desfazer',()=>{$('none').textContent='';store(p)}))};
+    return el('tr',{},cell('',el('span',{},p.nome,p.s.sku?el('span',{className:'hint',textContent:' '+p.s.sku}):'')),cell('Custo',v[0]),cell('Venda',v[1]),cell('Lucro',v[2]),cell('',el('span',{className:'btns'},B('Abrir',()=>open()),B('Duplicar',()=>open(1)),B('Excluir',del))))}));
+}
+async function store(p){
+  list=list.filter(x=>x.id!==p.id).concat(p);drawList();
+  if(db){try{await db.doc('produtos/'+p.id).set(cp(p));return true}catch(e){say('Não consegui salvar. Tente de novo.');return false}}
+  if(put('preco-produtos',list))return true;say('Este navegador não deixou salvar.');return false;
+}
+async function remove(p){
+  list=list.filter(x=>x.id!==p.id);drawList();
+  if(db){try{await db.doc('produtos/'+p.id).delete()}catch(e){say('Não consegui excluir. Tente de novo.')}}else put('preco-produtos',list);
+}
+const clip=async(t,m)=>{try{await navigator.clipboard.writeText(t);say(m)}catch(e){say('O navegador não deixou copiar.')}};
+function start(h){
+  S=mig(h&&h.S||get('preco-rascunho',null));if(S.ex)S=cp(DEF);list=get('preco-produtos',[]);
+  all('[data-n]').forEach(e=>e.oninput=()=>{S[e.dataset.n]=parse(e.value);if(e.id==='icms'){S.dest='x';$('dest').value='x'}show()});
+  all('[data-t]').forEach(e=>e.oninput=()=>{S[e.dataset.t]=e.value;if(e.id==='dest'&&e.value!=='x'){S.icms=+e.value;$('icms').value=e.value}show()});
+  all('[data-b]').forEach(e=>e.onchange=()=>{S[e.dataset.b]=e.checked;show()});
+  $('mp').oninput=()=>{S.mode='pct';S.mp=parse($('mp').value);show()};$('mr').oninput=()=>{S.mode='brl';S.mr=parse($('mr').value);show()};
+  $('add').onclick=()=>{S.rows.push({n:'',q:1,v:0,c:false});drawRows();show();$('rows').lastElementChild.querySelector('input').focus()};
+  $('cadd').onclick=()=>{S.canais.push({n:'',f:0,m:20});drawRows();show();$('cb').lastElementChild.querySelector('input').focus()};
+  $('clear').onclick=()=>{S=Object.assign(cp(DEF),{nome:'',sku:'',preco:0,perda:0,fixos:0,folha:0,prol:0,pecas:0,rbt:0,cartao:0,teste:0,ex:false,blank:true});S.rows.forEach(r=>{r.v=0;r.q=1});fill();$('nome').focus()};
+  $('save').onclick=async()=>{const nome=(S.nome||'').trim();if(!nome){say('Dê um nome ao produto antes de salvar.');$('nome').focus();return}
+    const old=list.find(p=>p.nome.toLowerCase()===nome.toLowerCase());S.ex=S.blank=false;
+    const s=cp(S);delete s.id;if(await store({id:old?old.id:'p'+Date.now().toString(36),nome,s}))say(old?'Produto atualizado.':'Produto salvo.');show()};
+  $('copy').onclick=()=>{const F=full(S),o=F.o;if(o.err)return;clip([S.nome,'Custo: '+brl(o.cost),'Taxas: '+brl(o.fee),'Impostos: '+brl(o.taxes),...o.parts.map(p=>'  '+NM[p.id]+': '+brl(p.v)),'Lucro: '+brl(o.profit),'Preço de venda: '+brl(F.tab),...(F.d?['Com desconto: '+brl(o.V)]:[])].join('\n'),'Resumo copiado.')};
+  $('ctab').onclick=async()=>{await clip([['Produto','Código','Categoria','Custo','Venda','Lucro'],...list.map(p=>[p.nome,p.s.sku||'',p.s.cat||'',...vals(p)])].map(r=>r.join('\t')).join('\n'),'Tabela copiada.');$('ctab').textContent=$('msg').textContent==='Tabela copiada.'?'Copiada. Cole no Excel':'Não deu para copiar'};
+  $('busca').oninput=drawList;fill();drawList();
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  window.claude?.use?.('db').then(async d=>{if(!d)return;
+    for(const p of list.slice())await d.doc('produtos/'+p.id).set(cp(p));
+    db=d;try{localStorage.removeItem('preco-produtos')}catch(e){}
+    d.collection('produtos').onSnapshot(s=>{list=s.docs.map(x=>cp(x.data()));drawList()},()=>say('Não consegui carregar os produtos salvos.'));
+  }).catch(()=>{});
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
